@@ -1,103 +1,181 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { Search, GitBranch, Zap, Target, Timer, Users, Database, Brain, Bug, CheckCircle2, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
+import { useState } from 'react'
+import fieldGuideData from '@/data/field-guide.json'
+import PatternSearch from '@/components/PatternSearch'
+
+const colorMap = {
+  cyan: 'from-cyan-500/20 to-blue-500/20 border-cyan-500/30',
+  purple: 'from-purple-500/20 to-pink-500/20 border-purple-500/30',
+  green: 'from-green-500/20 to-emerald-500/20 border-green-500/30',
+  yellow: 'from-yellow-500/20 to-orange-500/20 border-yellow-500/30'
+}
+
+const iconMap = {
+  'jsonl-line-extraction': Database,
+  'todo-driven-development': CheckCircle2,
+  'agent-specialization-strategy': Users,
+  'plan-mode-strategic-thinking': Target,
+  'context-marker-protocol': GitBranch,
+  'parallel-tool-execution': Zap,
+  'structured-output-formatting': Brain,
+  'debugging-dual-state-avoidance': Bug,
+  'cross-project-pattern-correlation': Search,
+  'conversation-as-infrastructure': Database,
+  'progressive-speed-trap-methodology': Timer,
+  'error-recovery-investigation-pattern': Bug
+}
+
+export default function HomePage() {
+  const { meta, sections } = fieldGuideData
+  const [filteredSections, setFilteredSections] = useState(sections)
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Header */}
+      <header className="border-b border-white/10 bg-black/20 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-white mb-2">
+                ▒▒ {meta.title} ▒▒
+              </h1>
+              <p className="text-slate-300 max-w-2xl">
+                {meta.description}
+              </p>
+            </div>
+            <div className="text-right text-sm text-slate-400">
+              <p>Extracted: {meta.extraction_date}</p>
+              <p>{meta.pattern_count} Battle-Tested Patterns</p>
+            </div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      </header>
+
+      {/* Stats */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-xl">
+            <div className="text-2xl font-bold text-white">{meta.pattern_count}</div>
+            <div className="text-slate-400">Patterns</div>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-xl">
+            <div className="text-2xl font-bold text-white">{meta.data_sources.length}</div>
+            <div className="text-slate-400">Data Sources</div>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-xl">
+            <div className="text-2xl font-bold text-white">{sections.filter(s => s.validated).length}</div>
+            <div className="text-slate-400">Validated</div>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-xl">
+            <div className="text-2xl font-bold text-white">{sections.filter(s => s.confidence === 'high').length}</div>
+            <div className="text-slate-400">High Confidence</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Search & Filters */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PatternSearch
+          patterns={sections}
+          onFilter={setFilteredSections}
+        />
+      </section>
+
+      {/* Pattern Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 className="text-2xl font-bold text-white mb-8">
+          ⏺ Battle-Tested Patterns
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredSections.map((pattern) => {
+            const IconComponent = iconMap[pattern.id as keyof typeof iconMap] || Brain
+            const gradientClass = colorMap[pattern.color as keyof typeof colorMap] || colorMap.cyan
+
+            return (
+              <Link
+                key={pattern.id}
+                href={`/pattern/${pattern.id}`}
+                className="group block"
+              >
+                <div className={`
+                  bg-gradient-to-br ${gradientClass}
+                  border rounded-lg p-6 backdrop-blur-xl
+                  hover:scale-[1.02] transition-all duration-300
+                  hover:shadow-xl hover:shadow-purple-500/25
+                `}>
+                  <div className="flex items-start justify-between mb-4">
+                    <IconComponent className="w-8 h-8 text-white/80" />
+                    <div className="flex gap-2">
+                      {pattern.validated && (
+                        <span className="text-xs bg-green-500/20 text-green-300 px-2 py-1 rounded-full border border-green-500/30">
+                          Validated
+                        </span>
+                      )}
+                      <span className={`text-xs px-2 py-1 rounded-full border ${
+                        pattern.confidence === 'high'
+                          ? 'bg-green-500/20 text-green-300 border-green-500/30'
+                          : 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30'
+                      }`}>
+                        {pattern.confidence} confidence
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-white/90">
+                    {pattern.title}
+                  </h3>
+
+                  <p className="text-sm text-slate-300 mb-4 line-clamp-3">
+                    {pattern.description}
+                  </p>
+
+                  <div className="text-sm font-mono text-slate-400 mb-4 bg-black/20 p-2 rounded border">
+                    {pattern.pattern}
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-400">
+                      {pattern.signals.length} signals • {pattern.protocol.length} steps
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-white/60 group-hover:text-white/80 group-hover:translate-x-1 transition-all" />
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Data Sources */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 className="text-2xl font-bold text-white mb-6">
+          ⏺ Data Sources
+        </h2>
+        <div className="bg-white/5 border border-white/10 rounded-lg p-6 backdrop-blur-xl">
+          <ul className="space-y-2">
+            {meta.data_sources.map((source, index) => (
+              <li key={index} className="text-slate-300 flex items-center">
+                <span className="text-purple-400 mr-2">•</span>
+                {source}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 bg-black/20 backdrop-blur-xl mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center text-slate-400">
+            <p>Agentic Development Field Guide • Extracted from Claude Code Sessions</p>
+            <p className="text-sm mt-2">Battle-tested patterns for AI-assisted development</p>
+          </div>
+        </div>
       </footer>
     </div>
-  );
+  )
 }

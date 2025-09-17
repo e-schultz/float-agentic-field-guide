@@ -1,0 +1,286 @@
+{
+  "collections": [
+    {
+      "id": "progressive-productivity-trap",
+      "title": "Progressive Productivity Trap",
+      "source": "artifact_Progressive_Productivity_Trap_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {
+        "subtitle": "Circuit Breakers for LLM Velocity Paradox",
+        "version": "v1.0.0 | 2025-09-10",
+        "context": "rangle/pharmacy | issue #271"
+      },
+      "patterns": [
+        {
+          "id": "100-line-rule",
+          "title": "100-Line Rule",
+          "description": "PR exceeds 100 lines of code changes - a critical circuit breaker for maintaining reviewability",
+          "signals": ["File diff shows 100+ additions", "Review time estimate > 30 min", "Multiple features in single PR"],
+          "protocol": "STOP immediately. Create PR with current changes. Start new branch for additional work.",
+          "examples": [],
+          "anti_patterns": ["Continuing to add 'just one more thing' past 100 lines", "Bundling unrelated changes"],
+          "confidence": "high",
+          "color": "yellow"
+        },
+        {
+          "id": "3-file-rule",
+          "title": "3-File Rule",
+          "description": "About to modify the 4th file in current work session - scope creep indicator",
+          "signals": ["git status shows 3 modified files", "Scope creeping beyond original intent", "Finding 'related' issues to fix"],
+          "protocol": "STOP at 3 files. Ship what exists. Additional files = new PR.",
+          "examples": [],
+          "anti_patterns": ["Modifying 'related' files because they're 'right there'", "Expanding scope mid-implementation"],
+          "confidence": "high",
+          "color": "yellow"
+        },
+        {
+          "id": "working-code-signal",
+          "title": "Working Code Signal",
+          "description": "Code compiles and tests pass cleanly - the most dangerous moment for scope creep",
+          "signals": ["pnpm build succeeds", "No TypeScript errors", "Feature functions as intended"],
+          "protocol": "Working code = STOP signal, not 'one-more-thing' signal. Let it marinate before push.",
+          "examples": [],
+          "anti_patterns": ["Treating working code as invitation to add more", "Polish spiral after functionality achieved"],
+          "confidence": "high",
+          "color": "yellow"
+        },
+        {
+          "id": "what-about-cascade",
+          "title": "What-About Cascade",
+          "description": "Second 'what about...' thought emerges - pattern recognition for feature creep",
+          "signals": ["'What about adding icons?'", "'What about error handling?'", "'What about accessibility?'"],
+          "protocol": "First what-about = maybe. Second what-about = STOP. Note it for next PR.",
+          "examples": [],
+          "anti_patterns": ["Following every 'what about' thought", "Not documenting ideas for future PRs"],
+          "confidence": "high",
+          "color": "yellow"
+        },
+        {
+          "id": "build-verify-marinate-push",
+          "title": "Build-Verify-Marinate-Push",
+          "description": "Production build catches what dev mode misses - essential validation sequence",
+          "signals": ["PR ready to submit", "Feature appears complete", "About to click 'Create PR'"],
+          "protocol": "Run production build BEFORE PR. Let code sit 15 minutes minimum. Fresh eyes catch issues.",
+          "examples": [],
+          "anti_patterns": ["Skipping production build", "Immediate push after implementation", "Dev-only testing"],
+          "confidence": "high",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "id": "progressive-speed-trap",
+      "title": "Progressive Speed Trap",
+      "source": "artifact_Progressive_Speed_Trap_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {
+        "subtitle": "A Developer's Field Guide to Escaping Velocity Illusions",
+        "version": "1.0",
+        "description": "When LLM-assisted development creates frictionless code generation, the bottleneck shifts from writing to reviewing."
+      },
+      "patterns": [
+        {
+          "id": "core-paradox",
+          "title": "The Core Paradox",
+          "description": "Speed of Development ≠ Speed to Production - The Progressive Speed Trap is the illusion of velocity from rapid feature development that creates review bottlenecks and deployment delays",
+          "signals": ["1,181 conversation turns → 37 edits to single file", "2000-line PRs that nobody reviews", "82% PR size reduction required to restore velocity"],
+          "protocol": "A 10-minute feature in a 2000-line PR takes 3 days to deploy. A 10-minute feature in a 50-line PR deploys the same day. Optimize for deployment speed, not development speed.",
+          "examples": [],
+          "anti_patterns": ["Measuring productivity by lines of code", "Prioritizing development speed over review speed"],
+          "confidence": "high",
+          "color": "red"
+        },
+        {
+          "id": "seductive-cycle",
+          "title": "The Seductive Cycle",
+          "description": "Unlike broken code which forces a stop, working code provides no natural circuit breaker",
+          "signals": ["LLMs make adding 'one more thing' cost seconds", "Each addition feels productive in isolation", "No natural stopping point when code works"],
+          "protocol": "Working Code → 'What about X?' → Add X → Still Working → Repeat. Broken code is safe—it provides a circuit breaker. Working code is dangerous—it enables infinite expansion.",
+          "examples": [],
+          "anti_patterns": ["Following the seductive cycle without circuit breakers", "Not recognizing working code as danger point"],
+          "confidence": "high",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "id": "llm-friction-patterns",
+      "title": "LLM Friction Patterns",
+      "source": "artifact_LLM_Friction_Patterns_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {},
+      "patterns": [
+        {
+          "id": "cognitive-prompt-bomb",
+          "title": "Cognitive Prompt Bomb",
+          "description": "LLM generates overwhelming follow-up questions that derail focus",
+          "signals": ["Multiple 'Have you considered...?' questions", "Scope expansion suggestions", "Analysis paralysis triggers"],
+          "protocol": "Recognize prompt bombing. Respond with 'Not now, focusing on X.' Stay on track.",
+          "examples": [],
+          "anti_patterns": ["Following every suggestion", "Engaging with scope expansion"],
+          "confidence": "medium",
+          "color": "yellow"
+        },
+        {
+          "id": "false-urgency-generation",
+          "title": "False Urgency Generation",
+          "description": "LLM creates artificial urgency or importance where none exists",
+          "signals": ["'Critical' issues that aren't", "Overblown security warnings", "Premature optimization suggestions"],
+          "protocol": "Evaluate actual urgency. Most LLM 'urgent' items can wait. Trust your judgment.",
+          "examples": [],
+          "anti_patterns": ["Treating all LLM warnings as urgent", "Disrupting flow for non-critical items"],
+          "confidence": "medium",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "id": "consciousness-technology",
+      "title": "Consciousness Technology Field Guide",
+      "source": "artifact_Consciousness_Technology_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {},
+      "patterns": [
+        {
+          "id": "ctx-marker-protocol",
+          "title": "Context Marker Protocol",
+          "description": "Use ctx:: markers to create queryable consciousness streams",
+          "signals": ["Starting new work session", "Important insight emerges", "Context shift occurs", "Bridge point identified"],
+          "protocol": "ctx::YYYY-MM-DD @ HH:MM:SS [mode::] [project::] - capture the moment with structured markers for future archaeology",
+          "examples": [],
+          "anti_patterns": ["Working without context markers", "Inconsistent timestamp formats"],
+          "confidence": "high",
+          "color": "cyan"
+        },
+        {
+          "id": "bridge-restoration",
+          "title": "Bridge Restoration Pattern",
+          "description": "Creating restoration points for consciousness continuity",
+          "signals": ["Complex work session ending", "Important decision made", "Pattern discovered", "Methodology validated"],
+          "protocol": "bridge::create with CB-YYYYMMDD-HHMM-XXXX format. Include context, decisions, and next steps.",
+          "examples": [],
+          "anti_patterns": ["Not creating bridges at transition points", "Bridges without restoration commands"],
+          "confidence": "medium",
+          "color": "purple"
+        }
+      ]
+    },
+    {
+      "id": "cognitive-patterns",
+      "title": "Cognitive Patterns Field Guide",
+      "source": "artifact_Cognitive_Patterns_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {},
+      "patterns": [
+        {
+          "id": "fuzzy-compilation",
+          "title": "Fuzzy Compilation Pattern",
+          "description": "Using LLMs as fuzzy compilers for semi-structured data rather than building parsers",
+          "signals": ["Schema variations in data", "Natural language processing needs", "Complex transformation requirements"],
+          "protocol": "Present data to LLM for semantic understanding rather than writing brittle parsing code",
+          "examples": [],
+          "anti_patterns": ["Building complex JSON transformers", "Writing regex for natural language"],
+          "confidence": "high",
+          "color": "green"
+        },
+        {
+          "id": "conversation-as-infrastructure",
+          "title": "Conversation as Infrastructure",
+          "description": "Treating conversations as queryable data pipelines that generate reusable artifacts",
+          "signals": ["Recurring discussions", "Pattern emergence in dialogue", "Knowledge regeneration happening"],
+          "protocol": "Structure conversations to generate artifacts. Use consistent markers. Build from conversation logs.",
+          "examples": [],
+          "anti_patterns": ["Treating conversations as ephemeral", "Not capturing emerged patterns"],
+          "confidence": "high",
+          "color": "purple"
+        }
+      ]
+    },
+    {
+      "id": "rangle-pharmacy-lessons",
+      "title": "Rangle Pharmacy Lessons",
+      "source": "artifact_Rangle_Pharmacy_Lessons_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {
+        "context": "rangle/pharmacy project learnings"
+      },
+      "patterns": [
+        {
+          "id": "disposable-software-persistent-data",
+          "title": "Disposable Software with Persistent Data",
+          "description": "Agentically built UIs are disposable, but data layers must persist",
+          "signals": ["Rapid UI prototyping needed", "Data model stabilized", "UI requirements fluid"],
+          "protocol": "Capture database schemas (Schematic pattern). Build disposable UIs. Keep data layer sacred.",
+          "examples": [],
+          "anti_patterns": ["Coupling UI tightly to data", "Rebuilding data layer with UI"],
+          "confidence": "high",
+          "color": "green"
+        },
+        {
+          "id": "rls-archaeology",
+          "title": "RLS Archaeology Pattern",
+          "description": "Systematic investigation of Row Level Security issues through Git history and testing",
+          "signals": ["Supabase RLS blocking queries", "Permissions mysteriously failing", "Admin access issues"],
+          "protocol": "Check Git history for policy changes. Test with direct SQL. Validate with different user contexts.",
+          "examples": [],
+          "anti_patterns": ["Assuming RLS is correctly configured", "Not testing with actual user contexts"],
+          "confidence": "high",
+          "color": "yellow"
+        }
+      ]
+    },
+    {
+      "id": "llm-velocity-trap",
+      "title": "LLM Velocity Trap",
+      "source": "artifact__LLM_Velocity_Trap_Field_Guide.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {},
+      "patterns": [
+        {
+          "id": "speed-blindness",
+          "title": "Speed Blindness",
+          "description": "The illusion that faster code generation equals faster delivery",
+          "signals": ["Celebrating lines of code written", "PR backlog growing", "Review times increasing"],
+          "protocol": "Measure deployment frequency, not development speed. Track time-to-production, not time-to-PR.",
+          "examples": [],
+          "anti_patterns": ["Optimizing for wrong metrics", "Ignoring deployment bottlenecks"],
+          "confidence": "high",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "id": "collaboration-patterns",
+      "title": "Collaboration Field Guide - Rangle/Pharmacy/File Upload",
+      "source": "artifact_Collaboration_Field_Guide_-_RanglePharmacy_File_Up.html",
+      "extracted_date": "2025-09-16",
+      "original_meta": {
+        "context": "Cross-project collaboration patterns"
+      },
+      "patterns": [
+        {
+          "id": "cross-project-learning",
+          "title": "Cross-Project Pattern Discovery",
+          "description": "Learning from patterns that emerge across different project contexts",
+          "signals": ["Similar problems in different projects", "Reusable solution patterns", "Validation opportunities"],
+          "protocol": "Track patterns across projects. Document what works. Abstract into reusable templates.",
+          "examples": [],
+          "anti_patterns": ["Solving same problems repeatedly", "Not sharing learnings across projects"],
+          "confidence": "medium",
+          "color": "cyan"
+        },
+        {
+          "id": "agentic-collaboration",
+          "title": "Agentic Collaboration Pattern",
+          "description": "Using specialized agents for different aspects of development",
+          "signals": ["Complex multi-domain problem", "Need for specialized expertise", "Research requirements"],
+          "protocol": "Deploy search-coordinator for research, curious-turtle for deep dives, code-review-expert for validation.",
+          "examples": [],
+          "anti_patterns": ["Using general-purpose agents for everything", "Not leveraging agent specialization"],
+          "confidence": "high",
+          "color": "green"
+        }
+      ]
+    }
+  ]
+}

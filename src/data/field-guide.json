@@ -1,0 +1,484 @@
+{
+  "meta": {
+    "title": "Agentic Development Field Guide",
+    "description": "Battle-tested patterns and practices from Claude Code development sessions - what works, what doesn't, and what to continue doing",
+    "extraction_date": "2025-09-16",
+    "data_sources": [
+      "Recent JSONL logs from float-hub project",
+      "Cross-project analysis of po-main, file-upload, pharmacy-online",
+      "Tool usage analytics from 614-message active session",
+      "Agent collaboration patterns across specialized tools"
+    ],
+    "pattern_count": 12,
+    "themes": [
+      "tool_orchestration",
+      "agent_specialization",
+      "workflow_optimization",
+      "context_management",
+      "debugging_strategies",
+      "performance_patterns"
+    ]
+  },
+  "sections": [
+    {
+      "id": "jsonl-line-extraction",
+      "title": "JSONL Line-Based Extraction Pipeline",
+      "color": "cyan",
+      "pattern": "Use grep -n → sed -n → jq pipeline for fast, precise JSONL processing",
+      "description": "Never parse entire JSONL files. Extract specific lines first, then process with jq. This pattern emerged from 76 Bash tool uses in active sessions and is fundamental to conversation archaeology.",
+      "signals": [
+        "Working with Claude Code JSONL logs",
+        "Need to extract specific conversation patterns",
+        "Performance is critical (>1000 lines)",
+        "Cross-project pattern correlation required"
+      ],
+      "protocol": [
+        "Use `grep -n 'pattern' file.jsonl | cut -d: -f1` to get line numbers",
+        "Extract with `sed -n '${LINE}p' file.jsonl | jq '.'`",
+        "Chain operations: `grep -n | head -1 | cut -d: -f1 | xargs -I {} sed -n '{}p'`",
+        "Parallel process multiple files with find + grep + xargs"
+      ],
+      "examples": [
+        {
+          "context": "Finding tool usage patterns across all projects",
+          "response": "find ~/.claude/projects -name '*.jsonl' -exec grep -Hn '\"name\":\"Task\"' {} \\; | head -10"
+        },
+        {
+          "context": "Extracting specific error and resolution from session",
+          "response": "LINE=$(grep -n 'ERR_CONNECTION_REFUSED' session.jsonl | head -1 | cut -d: -f1) && sed -n \"${LINE}p\" session.jsonl | jq '.toolUseResult.error'"
+        }
+      ],
+      "anti_patterns": [
+        "Loading entire JSONL files into jq (causes memory/performance issues)",
+        "Sequential processing when parallel extraction is possible",
+        "Missing line number extraction - makes targeting specific content difficult"
+      ],
+      "confidence": "high",
+      "validated": true,
+      "industry_alignment": "Follows Unix philosophy of small, composable tools. Similar to log processing best practices in production systems."
+    },
+    {
+      "id": "todo-driven-development",
+      "title": "Progressive Todo-Driven Development",
+      "color": "purple",
+      "pattern": "Use TodoWrite tool for task tracking with status progression: pending → in_progress → completed",
+      "description": "TodoWrite appeared 36 times in active sessions. Provides visibility into work progress and prevents task loss during complex multi-step operations.",
+      "signals": [
+        "Complex multi-step tasks requiring coordination",
+        "Need for progress visibility and accountability",
+        "Risk of forgetting subtasks during deep work",
+        "Working across multiple related issues or projects"
+      ],
+      "protocol": [
+        "Break complex tasks into specific, actionable items",
+        "Start with all tasks as 'pending' status",
+        "Mark exactly ONE task as 'in_progress' at a time",
+        "Complete tasks immediately when finished - don't batch updates",
+        "Add new discovered tasks during implementation"
+      ],
+      "examples": [
+        {
+          "context": "Implementing multi-phase feature like message nodes",
+          "response": "Create todos for: TypeScript types, React component, testing, integration - track each phase completion"
+        },
+        {
+          "context": "JSONL archaeology across multiple projects",
+          "response": "Break into: pattern identification, extraction, correlation, documentation phases"
+        }
+      ],
+      "anti_patterns": [
+        "Working without todo tracking on complex tasks",
+        "Having multiple tasks 'in_progress' simultaneously",
+        "Batching todo completions instead of real-time updates",
+        "Vague todo descriptions that don't indicate clear completion criteria"
+      ],
+      "confidence": "high",
+      "validated": true,
+      "industry_alignment": "Matches agile development practices and Kanban methodology. Similar to GitHub issue tracking workflows."
+    },
+    {
+      "id": "agent-specialization-strategy",
+      "title": "Specialized Agent Orchestration",
+      "color": "green",
+      "pattern": "Use Task tool with specialized agents for domain-specific work rather than general-purpose processing",
+      "description": "Analysis shows search-coordinator (21 uses), curious-turtle-analyst (9 uses), and code-review-expert (9 uses) outperform general-purpose agents. Specialization improves both speed and quality.",
+      "signals": [
+        "Research tasks requiring deep investigation",
+        "Code review needs",
+        "Complex debugging scenarios (RLS, database issues)",
+        "Multi-step analysis requiring domain expertise"
+      ],
+      "protocol": [
+        "Map task type to appropriate specialized agent",
+        "Use search-coordinator for research and pattern discovery",
+        "Deploy curious-turtle-analyst for deep investigation",
+        "Apply code-review-expert proactively after implementation",
+        "Reserve fuck-finder/unfucker for complex debugging scenarios"
+      ],
+      "examples": [
+        {
+          "context": "Need to research patterns across conversation history",
+          "response": "Use search-coordinator agent for rapid reconnaissance followed by targeted analysis"
+        },
+        {
+          "context": "RLS policies completely broken, admin access blocked",
+          "response": "Deploy fuck-finder agent to diagnose real vs perceived issues, then fuck-unfucker for systematic remediation"
+        }
+      ],
+      "anti_patterns": [
+        "Using general-purpose agents for specialized tasks",
+        "Not leveraging available domain expertise",
+        "Sequential agent deployment when parallel processing is possible"
+      ],
+      "confidence": "high",
+      "validated": true,
+      "industry_alignment": "Follows microservices architecture principles - specialized services for specific domains. Similar to expert system design patterns."
+    },
+    {
+      "id": "plan-mode-strategic-thinking",
+      "title": "Plan Mode for Complex Operations",
+      "color": "yellow",
+      "pattern": "Use ExitPlanMode for strategic planning before execution on complex, multi-step tasks",
+      "description": "ExitPlanMode appeared 7 times in active sessions. Enables extended thinking and validation before implementation, reducing rework and improving outcome quality.",
+      "signals": [
+        "Tasks requiring >30 minutes of work",
+        "Multiple file changes across different areas",
+        "Uncertain implementation approach",
+        "High risk of breaking existing functionality",
+        "Need for user validation before proceeding"
+      ],
+      "protocol": [
+        "When task complexity exceeds single-step execution, enter plan mode",
+        "Use extended thinking to map out approach, dependencies, risks",
+        "Present comprehensive plan with clear phases and outcomes",
+        "Get user confirmation before beginning implementation",
+        "Update plan if new information emerges during execution"
+      ],
+      "examples": [
+        {
+          "context": "Implementing new architecture for field guide generation system",
+          "response": "Plan the data collection pipeline, frontend architecture, and deployment strategy before writing any code"
+        },
+        {
+          "context": "Refactoring complex component with multiple dependencies",
+          "response": "Map dependencies, identify potential breaking changes, plan testing strategy"
+        }
+      ],
+      "anti_patterns": [
+        "Jumping into implementation without strategic thinking",
+        "Skipping planning for 'quick fixes' that become complex",
+        "Not validating approach with user before significant work"
+      ],
+      "confidence": "high",
+      "validated": true,
+      "industry_alignment": "Matches software architecture planning practices. Similar to RFC processes and design document workflows."
+    },
+    {
+      "id": "context-marker-protocol",
+      "title": "Conversation Archaeology with Context Markers",
+      "color": "cyan",
+      "pattern": "Use ctx:: markers with timestamps for knowledge capture and conversation archaeology",
+      "description": "Context markers enable 'conversation as infrastructure' - turning discussions into queryable, structured knowledge. Critical for maintaining continuity across sessions.",
+      "signals": [
+        "Starting new work session or context switch",
+        "Important decisions or insights emerging",
+        "Need to capture state for future reference",
+        "Bridging between different conversation contexts"
+      ],
+      "protocol": [
+        "Begin work sessions with ctx:: timestamp and project context",
+        "Capture key decisions with ctx:: decision:: patterns",
+        "Use structured annotations: [mode::], [project::], [issue::]",
+        "Mark context shifts and handoffs explicitly",
+        "Process ctx:: markers into structured knowledge collections"
+      ],
+      "examples": [
+        {
+          "context": "Starting morning work session",
+          "response": "ctx::2025-09-16 @ 10:42:53 AM - Good morning Claude - hey kitty kitty, good morning"
+        },
+        {
+          "context": "Key architectural decision made",
+          "response": "ctx::decision:: choosing TypeScript-first approach for message nodes - matches existing component patterns"
+        }
+      ],
+      "anti_patterns": [
+        "Working without context markers on important sessions",
+        "Inconsistent timestamp formats",
+        "Missing project or mode annotations",
+        "Not processing markers into structured knowledge"
+      ],
+      "confidence": "medium",
+      "validated": true,
+      "industry_alignment": "Similar to commit message conventions and technical decision records (TDRs). Matches documentation-driven development practices."
+    },
+    {
+      "id": "parallel-tool-execution",
+      "title": "Parallel Tool Execution Optimization",
+      "color": "purple",
+      "pattern": "Execute independent operations in parallel using multiple tool calls in single messages",
+      "description": "Claude Opus 4.1 supports parallel tool execution. Significant performance gains when multiple independent operations can be run simultaneously.",
+      "signals": [
+        "Multiple independent searches or analyses needed",
+        "Cross-project pattern correlation",
+        "Batch operations on different data sources",
+        "Research tasks with multiple angles of investigation"
+      ],
+      "protocol": [
+        "Identify independent operations that can run simultaneously",
+        "Group parallel tool calls in single message",
+        "Use background processes (&) and wait in bash for shell operations",
+        "Combine results after parallel execution completes",
+        "Prioritize operations that benefit most from parallelization"
+      ],
+      "examples": [
+        {
+          "context": "Analyzing patterns across multiple JSONL files",
+          "response": "Execute parallel grep operations across different project directories simultaneously"
+        },
+        {
+          "context": "Research task requiring multiple data sources",
+          "response": "Run WebFetch, Read, and Grep operations in parallel, then correlate results"
+        }
+      ],
+      "anti_patterns": [
+        "Sequential execution of independent operations",
+        "Not utilizing Claude's parallel processing capabilities",
+        "Waiting for one operation to complete before starting related work"
+      ],
+      "confidence": "medium",
+      "validated": true,
+      "industry_alignment": "Follows async/await patterns in modern programming. Similar to MapReduce and parallel processing paradigms."
+    },
+    {
+      "id": "structured-output-formatting",
+      "title": "Visual Structure with ASCII Markers",
+      "color": "green",
+      "pattern": "Use ▒▒ headers and ⏺ bullets for scannable, structured output",
+      "description": "Consistent visual formatting improves information parsing and creates better conversation archaeology. Supports the 'shacks not cathedrals' aesthetic while maintaining functionality.",
+      "signals": [
+        "Presenting complex information with multiple sections",
+        "Creating scannable reports or summaries",
+        "Need for visual hierarchy in text output",
+        "Documentation that will be referenced later"
+      ],
+      "protocol": [
+        "Use ▒▒ Header ▒▒ for major sections and breaks",
+        "Apply ⏺ bullets for structured lists and key points",
+        "Include timestamp information in headers when relevant",
+        "Maintain consistent spacing and visual rhythm",
+        "Support both human reading and automated parsing"
+      ],
+      "examples": [
+        {
+          "context": "Presenting analysis results with multiple categories",
+          "response": "▒▒ Tool Usage Patterns ▒▒\\n⏺ Bash: 76 uses\\n⏺ TodoWrite: 36 uses"
+        },
+        {
+          "context": "Creating field guide section headers",
+          "response": "Use ▒▒ section headers for each pattern category with consistent visual styling"
+        }
+      ],
+      "anti_patterns": [
+        "Inconsistent formatting that hurts scannability",
+        "Overly complex ASCII art that distracts from content",
+        "Missing visual hierarchy in complex information"
+      ],
+      "confidence": "medium",
+      "validated": false,
+      "industry_alignment": "Similar to markdown formatting conventions and technical documentation standards."
+    },
+    {
+      "id": "debugging-dual-state-avoidance",
+      "title": "Avoid 'Dual State Nightmare' in Debugging",
+      "color": "yellow",
+      "pattern": "When debugging tools introduce more complexity than the original problem, they've become part of the problem",
+      "description": "Pattern identified from session analysis: debugging tools that create additional state management often compound issues rather than solving them.",
+      "signals": [
+        "Debugging tool requires complex setup or state management",
+        "Tool introduces new failure modes or edge cases",
+        "More time spent configuring debugging than fixing root issue",
+        "Tool-induced complexity obscures original problem"
+      ],
+      "protocol": [
+        "Start with simplest possible debugging approach",
+        "Prefer direct inspection over complex debugging tools",
+        "When tools add state, ensure they provide proportional value",
+        "Back out to simpler approaches if tool complexity grows",
+        "Document when complex tools are justified vs. over-engineering"
+      ],
+      "examples": [
+        {
+          "context": "Complex form validation issue",
+          "response": "Instead of adding debugging state management, inspect TanStack Form patterns directly and follow existing codebase conventions"
+        },
+        {
+          "context": "Performance debugging with multiple monitoring tools",
+          "response": "Start with basic performance measurement before adding complex profiling infrastructure"
+        }
+      ],
+      "anti_patterns": [
+        "Adding debugging complexity that exceeds original problem complexity",
+        "Tool-induced state management for debugging simple issues",
+        "Not recognizing when debugging tools become the problem"
+      ],
+      "confidence": "medium",
+      "validated": true,
+      "industry_alignment": "Follows KISS principle and Occam's Razor. Similar to 'worse is better' philosophy in software design."
+    },
+    {
+      "id": "cross-project-pattern-correlation",
+      "title": "Cross-Project Pattern Discovery",
+      "color": "cyan",
+      "pattern": "Identify recurring patterns and solutions across multiple project contexts",
+      "description": "Analysis shows active work across file-upload (3 sessions), pharmacy-online (1 session), and po-main (6 sessions) today. Cross-project learning accelerates problem-solving.",
+      "signals": [
+        "Similar problems appearing in different projects",
+        "Solution patterns that might be reusable",
+        "Need to validate approaches across different contexts",
+        "Architectural decisions affecting multiple projects"
+      ],
+      "protocol": [
+        "Track patterns across different project directories",
+        "Use parallel search to identify similar solutions",
+        "Document patterns that work across multiple contexts",
+        "Abstract successful approaches into reusable templates",
+        "Validate solutions work in different project environments"
+      ],
+      "examples": [
+        {
+          "context": "TypeScript validation patterns appearing in multiple projects",
+          "response": "Extract common validation approaches and create reusable patterns"
+        },
+        {
+          "context": "Similar component architecture needs across projects",
+          "response": "Identify successful patterns and create project-agnostic templates"
+        }
+      ],
+      "anti_patterns": [
+        "Solving same problems independently in each project",
+        "Not learning from patterns that work elsewhere",
+        "Missing opportunities for code/pattern reuse"
+      ],
+      "confidence": "medium",
+      "validated": true,
+      "industry_alignment": "Matches DRY principle and pattern library approaches. Similar to design system thinking."
+    },
+    {
+      "id": "conversation-as-infrastructure",
+      "title": "Conversation as Infrastructure Principle",
+      "color": "purple",
+      "pattern": "Treat conversations as queryable infrastructure that generates actionable artifacts",
+      "description": "Conversations aren't just communication - they're data pipelines that create structured knowledge, field guides, and reusable patterns. This shifts from talk → artifact generation.",
+      "signals": [
+        "Recurring discussions that could be automated",
+        "Knowledge that gets regenerated rather than referenced",
+        "Patterns emerging from conversation that should be captured",
+        "Need for 'teaching as infrastructure' documentation"
+      ],
+      "protocol": [
+        "Structure conversations to generate artifacts",
+        "Use consistent patterns for knowledge extraction",
+        "Create field guides from successful conversation patterns",
+        "Build queryable knowledge from discussion patterns",
+        "Design conversations with reusability in mind"
+      ],
+      "examples": [
+        {
+          "context": "Repeated debugging sessions for similar issues",
+          "response": "Create diagnostic field guides from successful debugging conversations"
+        },
+        {
+          "context": "Architecture discussions that keep recurring",
+          "response": "Generate decision templates and pattern libraries from architectural conversations"
+        }
+      ],
+      "anti_patterns": [
+        "Treating conversations as throwaway communication",
+        "Not capturing valuable patterns that emerge",
+        "Regenerating knowledge instead of building on previous discussions"
+      ],
+      "confidence": "medium",
+      "validated": true,
+      "industry_alignment": "Similar to knowledge management and documentation-driven development. Matches DevOps 'infrastructure as code' philosophy."
+    },
+    {
+      "id": "progressive-speed-trap-methodology",
+      "title": "Progressive Speed Trap Development",
+      "color": "green",
+      "pattern": "30 minutes, <100 lines, working = stop. Prevents over-engineering and maintains momentum.",
+      "description": "Pattern observed in Issue #338 message node implementation: strict time and complexity limits force focus on essential functionality and prevent feature creep.",
+      "signals": [
+        "Feature implementation that could expand indefinitely",
+        "Risk of over-engineering simple requirements",
+        "Need to maintain development momentum",
+        "Pressure to add 'nice to have' features"
+      ],
+      "protocol": [
+        "Set strict time limit (30 minutes for most features)",
+        "Define complexity limit (<100 lines typically)",
+        "Stop immediately when basic functionality works",
+        "Resist temptation to add enhancements in first iteration",
+        "Document what was skipped for potential future iteration"
+      ],
+      "examples": [
+        {
+          "context": "Implementing message node component",
+          "response": "Create basic info/error/warning/success variants, stop when working, document enhancement ideas separately"
+        },
+        {
+          "context": "Adding new form validation",
+          "response": "Implement basic validation rule, ensure it works, avoid building complex validation framework"
+        }
+      ],
+      "anti_patterns": [
+        "Feature creep during initial implementation",
+        "Building infrastructure when simple solution suffices",
+        "Not stopping when basic requirements are met",
+        "Adding complexity without clear immediate need"
+      ],
+      "confidence": "high",
+      "validated": true,
+      "industry_alignment": "Matches MVP (Minimum Viable Product) methodology and agile development principles. Similar to time-boxing practices."
+    },
+    {
+      "id": "error-recovery-investigation-pattern",
+      "title": "Systematic Error Investigation",
+      "color": "yellow",
+      "pattern": "Follow TanStack patterns → investigate existing approaches → implement minimal fixes aligned with codebase conventions",
+      "description": "Pattern from BMI Traffic Light debugging: investigate framework patterns first, align with existing codebase conventions, avoid creating new paradigms when proven patterns exist.",
+      "signals": [
+        "Framework-specific errors (TanStack, Next.js, TypeScript)",
+        "Existing codebase has established patterns",
+        "Temptation to create new solutions for solved problems",
+        "Need to maintain consistency with team conventions"
+      ],
+      "protocol": [
+        "Research established framework patterns first",
+        "Investigate how similar problems are solved in current codebase",
+        "Prefer framework-conventional solutions over custom approaches",
+        "Validate solution matches existing architectural decisions",
+        "Document why conventional approach was chosen"
+      ],
+      "examples": [
+        {
+          "context": "TanStack Form validation error",
+          "response": "Check TanStack documentation, examine existing form patterns in codebase, implement solution matching established conventions"
+        },
+        {
+          "context": "TypeScript type error in new feature",
+          "response": "Review how similar types are handled elsewhere, follow existing type patterns rather than creating new type architecture"
+        }
+      ],
+      "anti_patterns": [
+        "Creating custom solutions for problems frameworks already solve",
+        "Ignoring established codebase patterns",
+        "Not researching framework-conventional approaches first",
+        "Reinventing solutions that already exist in the codebase"
+      ],
+      "confidence": "high",
+      "validated": true,
+      "industry_alignment": "Follows framework best practices and consistency principles. Matches 'convention over configuration' philosophy."
+    }
+  ]
+}
