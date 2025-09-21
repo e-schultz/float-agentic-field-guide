@@ -19,6 +19,33 @@ interface Pattern {
   color?: string
 }
 
+interface Collection {
+  id: string
+  title: string
+  description?: string
+  source?: string
+  patterns?: Pattern[]
+  [key: string]: unknown // Allow additional properties
+}
+
+interface DataStructure {
+  collections: Collection[]
+  statistics?: {
+    total_patterns: number
+    by_confidence?: {
+      high?: number
+      medium?: number
+      low?: number
+    }
+    unique_collections?: number
+  }
+  meta?: {
+    last_updated?: string
+    [key: string]: unknown
+  }
+  [key: string]: unknown
+}
+
 export default function UnifiedFieldGuide() {
   const [currentSource, setCurrentSource] = useState<DataSource>('unified')
   const [activeCollectionId, setActiveCollectionId] = useState('')
@@ -45,10 +72,10 @@ export default function UnifiedFieldGuide() {
     }
   }
 
-  const data = getCurrentData()
-  const collections = data.collections || []
+  const data = getCurrentData() as DataStructure
+  const collections: Collection[] = data.collections || []
   const activeCollection = activeCollectionId
-    ? collections.find(c => c.id === activeCollectionId)
+    ? collections.find((c: Collection) => c.id === activeCollectionId)
     : collections[0]
 
   const getColorClass = (color?: string) => {
